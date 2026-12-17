@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University Admission Assistant</title>
+<style>
+:root{--bg:#f2f8f4;--card:#fff;--ink:#183324;--muted:#587064;--line:#d3e4d9;--brand:#1e7a4c;--brand-ink:#fff;--bot:#e5f3ea;--ok:#157347;--bad:#b3261e;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+header{background:#14532d;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font:600 19px Georgia,serif;margin:0;flex:1}
+header span{font-size:13px;opacity:.85}
+nav button,header>button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:6px;padding:5px 11px;cursor:pointer}
+nav button.on{background:#fff;color:#14532d}
+main{max-width:1120px;margin:14px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+h2{font:600 18px Georgia,serif;margin:0 0 12px}
+input,select{width:100%;padding:9px 10px;margin:4px 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+button.p{background:var(--brand);color:var(--brand-ink);border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:#eaf4ee;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 13px;font:inherit;font-weight:500;cursor:pointer}
+button.l{background:none;border:0;color:var(--brand);cursor:pointer;font:inherit;padding:4px 6px 4px 0;text-decoration:underline}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:#eaf4ee;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--ink);cursor:pointer}
+.chip:hover{background:#d7ecdf}
+.msgs{height:calc(100vh - 265px);min-height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:8px 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0}
+.b{max-width:85%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.b a{color:var(--brand);font-weight:600}
+.u{align-self:flex-end;background:var(--brand);color:var(--brand-ink);border-bottom-right-radius:3px}
+.a{align-self:flex-start;background:var(--bot);border-bottom-left-radius:3px}
+.meta{font-size:12.5px;color:var(--muted);margin-top:6px}
+.tag{display:inline-block;font-weight:600;margin-top:6px}.yes{color:var(--ok)}.no{color:var(--bad)}
+.stars button{background:none;border:0;cursor:pointer;font-size:16px;color:var(--muted);padding:0 1px}.stars button:hover{color:#d9a400}
+form.send{display:flex;gap:8px;margin-top:10px}form.send input{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+td input{margin:0;padding:5px 6px;width:85px}
+.preview{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:260px;overflow-y:auto;white-space:pre-wrap;font-family:Consolas,monospace;font-size:13px;margin-top:10px}
+.err{color:var(--bad);min-height:20px;font-size:14px}.okmsg{color:var(--ok);font-size:14px;min-height:20px}.hide{display:none}
+</style></head><body>
+<header><div style="display:flex;align-items:center;gap:10px;margin-right:auto"><img src="/ui/biit_logo.png" alt="BIIT Logo" style="height:40px;width:40px;border-radius:50%;background:#fff;object-fit:contain"><h1 style="margin:0">University Admission Assistant</h1></div><span id="who"></span>
+<nav id="nav" class="hide"><button id="nChat" class="on">Chat</button> <button id="nAdmin" class="hide">Admin</button></nav>
+<button id="out" class="hide">Log out</button></header>
+<main>
+<section id="vAuth" class="card hide">
+ <h2>Welcome</h2>
+ <label>Email or ARID-No (for students: e.g. 2022-ARID-0123)<input id="em" type="text" autocomplete="username"></label>
+ <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+ <div class="row"><button class="p" id="bLogin">Log in</button><button class="l" id="bGuest">Continue as guest</button></div>
+ <div class="err" id="aErr"></div>
+</section>
+
+<section id="vChat" class="hide">
+ <div class="card">
+  <div class="row"><label>Mode <select id="mode" style="width:auto"><option value="learning">Ask about the university</option><option value="study">Courses / Study</option><option value="eligibility">Check my eligibility</option><option value="timetable">Check teacher timetable</option></select></label>
+  <label id="histWrap" class="hide">History <select id="hist" style="width:auto;max-width:240px"></select></label>
+  <button class="l hide" id="bDelChat" type="button">Delete chat</button>
+  <button class="l" id="bNew">Start a new chat</button></div>
+  <div class="chips" id="chips">
+   <button type="button" class="chip" data-q="What programs and degrees are offered?">Programs</button>
+   <button type="button" class="chip" data-q="What is the admission procedure and required documents?">Admissions</button>
+   <button type="button" class="chip" data-q="What is the fee structure?">Fee structure</button>
+   <button type="button" class="chip" data-q="When is the last date to apply?">Deadlines</button>
+   <button type="button" class="chip" data-mode="timetable">Timetable &amp; Availability</button>
+   <button type="button" class="chip" data-q="How can I contact the admin or visit the website?">Admin Contact &amp; Website</button>
+  </div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form class="send" id="sf"><input id="q" maxlength="1000" placeholder="Ask about programs, fees, admissions, policies..." autocomplete="off"><button class="p">Send</button></form>
+ </div>
+</section>
+
+<section id="vAdmin" class="hide">
+ <div class="card"><h2>Upload a document (PDF / DOCX / TXT)</h2>
+  <p class="meta" style="margin-top:0">Uploaded PDF, Word (.docx), and TXT files are automatically cleaned, simplified into structured plain text, saved in <code>uploads/</code>, and indexed for instant answers.</p>
+  <form id="uf">
+   <input type="file" id="uFile" accept=".pdf,.txt,.docx" required>
+   <div class="grid2">
+    <input id="uTitle" placeholder="Title (optional, defaults to file name)">
+    <select id="uType"><option>general</option><option>admission</option><option>prospectus</option><option>handbook</option><option>course_outline</option><option>fee_structure</option><option>policy</option></select>
+    <select id="uFolder" title="Destination folder inside uploads/">
+     <option value="general">Folder: general</option>
+     <option value="education">Folder: education (student)</option>
+     <option value="timetable">Folder: timetable (student)</option>
+     <option value="lecture_notes">Folder: lecture_notes (student)</option>
+     <option value="admission">Folder: admission</option>
+     <option value="prospectus">Folder: prospectus</option>
+     <option value="handbook">Folder: handbook</option>
+     <option value="course_outline">Folder: course_outline</option>
+     <option value="fee_structure">Folder: fee_structure</option>
+     <option value="policy">Folder: policy</option>
+    </select>
+   </div>
+   <div class="row">
+    <button class="p">Upload, simplify &amp; index</button>
+    <button type="button" class="s" id="bSync">Scan uploads folder for new files</button>
+   </div>
+  </form>
+  <div class="okmsg" id="uMsg"></div>
+ </div>
+
+ <div class="card"><h2>Documents</h2>
+  <div style="overflow-x:auto"><table id="docs"></table></div>
+  <div id="previewWrap" class="hide">
+   <div class="row" style="justify-content:space-between;margin-top:10px">
+    <strong id="previewTitle">Simplified text preview</strong>
+    <button type="button" class="l" id="bClosePreview">Close preview</button>
+   </div>
+   <pre class="preview" id="previewBox"></pre>
+  </div>
+ </div>
+
+ <div class="card"><h2>Admin contact &amp; website (shown when info is not found)</h2>
+  <form id="cf">
+   <div class="grid2">
+    <label>University / Office Name<input id="sName" required></label>
+    <label>Admin Email<input id="sEmail" type="email" required></label>
+    <label>Phone / Helpline<input id="sPhone" required></label>
+    <label>Official Website URL<input id="sWeb" required></label>
+    <label>Office Location<input id="sLoc" required></label>
+    <label>Office Hours<input id="sHours" required></label>
+   </div>
+   <button class="p">Save contact settings</button>
+   <div class="okmsg" id="sMsg"></div>
+  </form>
+ </div>
+
+ <div class="card"><h2>Create student account</h2>
+  <form id="stf">
+   <div class="grid2">
+    <label>Student Name<input id="stName" required></label>
+    <label>ARID-No (e.g. 2022-ARID-0123)<input id="stArid" pattern="^\d{4}-ARID-\d{4}$" placeholder="2022-ARID-0123" required></label>
+    <label>Section<input id="stSec" placeholder="BSCS-6A" required></label>
+    <label>Semester<input id="stSem" type="number" min="1" max="16" value="1" required></label>
+    <label>Set Password (min 6 chars)<input id="stPw" type="password" minlength="6" required></label>
+   </div>
+   <button class="p">Create student</button>
+   <div class="okmsg" id="stMsg"></div>
+  </form>
+  <div style="overflow-x:auto;margin-top:10px"><table id="students"></table></div>
+ </div>
+
+ <div class="card"><h2>Admission criteria</h2>
+  <form id="crf">
+   <div class="grid2">
+    <label>Program Name<input id="crName" placeholder="BS Computer Science" required></label>
+    <label>Level<select id="crLevel"><option value="Bachelors">Bachelors</option><option value="Masters">Masters</option><option value="MPhil">MPhil</option><option value="PhD">PhD</option><option value="Diploma">Diploma</option></select></label>
+    <label>Year Duration<input id="crDur" type="number" min="0.5" max="10" step="0.5" value="4" required></label>
+    <label>Min %<input id="crMinP" type="number" min="0" max="100" step="0.01" placeholder="50" required></label>
+    <label>Min Test Score<input id="crMinT" type="number" min="0" max="100" step="0.01" placeholder="none (optional)"></label>
+   </div>
+   <button class="p">Add program &amp; criteria</button>
+   <div class="okmsg" id="cMsg"></div>
+  </form>
+  <div style="overflow-x:auto;margin-top:10px"><table id="crit"></table></div>
+ </div>
+ <div class="card"><h2>Feedback</h2><div id="fb"></div></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),el=(t,p={},...c)=>{const e=document.createElement(t);Object.assign(e,p);c.flat().forEach(x=>e.append(x));return e};
+const S={token:null,role:null,name:null,sid:null,guest:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ub')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('ub',JSON.stringify({token:S.token,role:S.role,name:S.name}))}catch(e){}};
+
+async function api(path,o={}){
+ const h={};if(S.token)h.Authorization='Bearer '+S.token;else if(S.guest)h['X-Guest-Token']=S.guest;
+ let body;if(o.form)body=o.form;else if(o.json){h['Content-Type']='application/json';body=JSON.stringify(o.json)}
+ const r=await fetch(path,{method:o.method||'GET',headers:h,body});let d=null;try{d=await r.json()}catch(e){}
+ if(!r.ok){let m=d&&d.detail;if(Array.isArray(m))m=m.map(x=>x.msg).join('; ');
+  if(r.status===401&&S.token&&!path.startsWith('/auth')){out()}throw new Error(m||'Request failed ('+r.status+')')}
+ return d}
+
+function view(v){['Auth','Chat','Admin'].forEach(n=>$('#v'+n).classList.toggle('hide',n!==v));$('#nChat').classList.toggle('on',v==='Chat');$('#nAdmin').classList.toggle('on',v==='Admin')}
+function enter(){const logged=!!S.token,canStudent=S.role==='student'||S.role==='admin';$('#who').textContent=logged?S.name+' ('+S.role+')':'Guest';
+ $('#out').classList.remove('hide');$('#out').textContent=logged?'Log out':'Log in';
+ $('#nav').classList.toggle('hide',S.role!=='admin');$('#nAdmin').classList.toggle('hide',S.role!=='admin');
+ $('#mode option[value="study"]').hidden=!canStudent;$('#mode option[value="timetable"]').hidden=!canStudent;
+ $('#chips button[data-mode="timetable"]').classList.toggle('hide',!canStudent);
+ if(!canStudent&&($('#mode').value==='study'||$('#mode').value==='timetable'))$('#mode').value='learning';
+ $('#histWrap').classList.toggle('hide',!logged);$('#bDelChat').classList.toggle('hide',!logged);view('Chat');newChat();if(logged)loadHistory()}
+function out(){S.token=S.role=S.name=S.sid=S.guest=null;keep();$('#nav').classList.add('hide');$('#out').classList.add('hide');$('#who').textContent='';view('Auth')}
+
+async function login(){$('#aErr').textContent='';try{
+ const d=await api('/auth/login',{method:'POST',json:{email:$('#em').value,password:$('#pw').value}});
+ Object.assign(S,{token:d.access_token,role:d.role,name:d.full_name});keep();enter()}catch(e){$('#aErr').textContent=e.message}}
+$('#bLogin').onclick=login;
+$('#bGuest').onclick=()=>{S.token=S.role=S.name=null;enter()};
+$('#out').onclick=out;
+$('#nChat').onclick=()=>view('Chat');$('#nAdmin').onclick=()=>{view('Admin');loadAdmin()};
+
+function renderRichText(node,text){
+ node.replaceChildren();
+ const re=/(https?:\/\/[^\s]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+ let last=0,m;
+ while((m=re.exec(text))!==null){
+  if(m.index>last)node.append(document.createTextNode(text.slice(last,m.index)));
+  const val=m[0];
+  const href=val.startsWith('http')?val:'mailto:'+val;
+  node.append(el('a',{href,textContent:val,target:val.startsWith('http')?'_blank':'_self',rel:'noopener noreferrer'}));
+  last=re.lastIndex;
+ }
+ if(last<text.length)node.append(document.createTextNode(text.slice(last)));
+}
+
+function say(who,text){
+ const b=el('div',{className:'b '+(who==='u'?'u':'a')});
+ renderRichText(b,text);
+ $('#msgs').append(b);$('#msgs').scrollTop=1e9;return b
+}
+
+async function loadHistory(){
+ if(!S.token)return;
+ try{
+  const list=await api('/chat/sessions');
+  $('#hist').replaceChildren(el('option',{value:'',textContent:'-- Past sessions ('+list.length+') --'}),
+   ...list.map(s=>el('option',{value:s.session_id,textContent:'#'+s.session_id+' ('+s.mode+') '+(s.preview?s.preview.slice(0,28):'Empty')})));
+ }catch(e){}
+}
+$('#hist').onchange=async()=>{
+ const sid=$('#hist').value;if(!sid)return;
+ try{
+  const msgs=await api('/chat/sessions/'+sid+'/messages');
+  S.sid=+sid;$('#msgs').replaceChildren();
+  msgs.forEach(m=>say(m.sender==='user'?'u':'a',m.content));
+ }catch(e){say('a','Could not load session: '+e.message)}
+};
+
+async function newChat(){$('#msgs').replaceChildren();S.sid=null;
+ const m=$('#mode').value;
+ say('a',m==='eligibility'
+  ?'Tell me which program you want (for example BSCS or BBA), your Intermediate group and your percentage.'
+  :m==='timetable'
+  ?'Please enter the Teacher Name to find their schedule and venue.'
+  :m==='study'
+  ?'Ask me any topic, definition, or question from your lecture notes and course materials.'
+  :'Ask me about admissions, fees, deadlines, courses, timetable, or lecture notes. If something is not in our documents, I will share the Admin contact details and website link.');
+ if(S.token)loadHistory()}
+$('#mode').onchange=newChat;$('#bNew').onclick=newChat;
+$('#bDelChat').onclick=async()=>{if(!S.sid)return;if(!confirm('Delete this chat session?'))return;try{await api('/chat/sessions/'+S.sid,{method:'DELETE'});newChat();await loadHistory()}catch(e){addMsg('bot',e.message)}};
+
+function stars(id){const w=el('div',{className:'stars',title:'Rate this answer'});
+ for(let i=1;i<=5;i++)w.append(el('button',{type:'button',textContent:'★',ariaLabel:i+' of 5',onclick:async()=>{
+  try{await api('/feedback',{method:'POST',json:{message_id:id,rating:i}});w.replaceChildren('Thanks for rating.')}catch(e){w.replaceChildren(e.message)}}}));return w}
+
+async function askQuestion(t){
+ if(!t)return;
+ if(!S.sid){
+  try{const d=await api('/chat/sessions',{method:'POST',json:{mode:$('#mode').value}});S.sid=d.session_id;S.guest=d.guest_token}
+  catch(e){say('a','Could not start a chat: '+e.message);return}
+ }
+ say('u',t);
+ const b=say('a','…');
+ try{
+  const d=await api('/chat/sessions/'+S.sid+'/messages',{method:'POST',json:{text:t}});
+  renderRichText(b,d.answer);
+  if(d.eligibility){
+   b.append(el('div',{className:'tag '+(d.eligibility.is_eligible?'yes':'no'),textContent:d.eligibility.is_eligible?'Eligible':'Not eligible'}));
+   b.append(el('div',{className:'meta',textContent:d.eligibility_saved?'Result saved to your account.':'Result not saved. Log in to keep a record.'}))
+  }
+  b.append(stars(d.message_id))
+ }catch(e){b.textContent='Something went wrong: '+e.message}
+ $('#msgs').scrollTop=1e9
+}
+
+$('#sf').onsubmit=e=>{e.preventDefault();const t=$('#q').value.trim();if(!t)return;$('#q').value='';askQuestion(t)};
+$('#chips').onclick=e=>{const btn=e.target.closest('.chip');if(!btn)return;if(btn.dataset.mode){$('#mode').value=btn.dataset.mode;newChat();return}askQuestion(btn.dataset.q)};
+
+const th=(...h)=>el('tr',{},h.map(x=>el('th',{textContent:x})));
+function setStatusMsg(sel,msg,isErr=false){const n=$(sel);n.className=isErr?'err':'okmsg';n.textContent=msg}
+
+async function loadAdmin(){
+ try{
+  const [docs,crit,fb,cfg,studs]=await Promise.all([api('/admin/documents'),api('/admin/criteria'),api('/admin/feedback'),api('/admin/settings'),api('/admin/students')]);
+  $('#students').replaceChildren(th('Name','ARID-No','Section','Sem','Active','Actions'),...studs.map(s=>el('tr',{},
+   el('td',{textContent:s.full_name}),el('td',{textContent:s.arid_no}),el('td',{textContent:s.section||'-'}),
+   el('td',{textContent:s.semester}),el('td',{textContent:s.is_active?'yes':'no'}),
+   el('td',{},
+    el('button',{type:'button',className:'l',textContent:s.is_active?'Deactivate':'Activate',onclick:async()=>{setStatusMsg('#stMsg','');try{
+     await api('/admin/students/'+s.user_id,{method:'PUT',json:{is_active:!s.is_active}});setStatusMsg('#stMsg',(s.is_active?'Deactivated ':'Activated ')+s.full_name+'.');loadAdmin()}catch(e){setStatusMsg('#stMsg',e.message,true)}}}),' ',
+    el('button',{type:'button',className:'l',textContent:'Reset PW',onclick:async()=>{const pw=prompt('New password for '+s.full_name+' (min 6 chars):');if(!pw)return;if(pw.length<6){setStatusMsg('#stMsg','Password must be at least 6 characters.',true);return}setStatusMsg('#stMsg','');try{
+     await api('/admin/students/'+s.user_id,{method:'PUT',json:{password:pw}});setStatusMsg('#stMsg','Password updated for '+s.full_name+'.')}catch(e){setStatusMsg('#stMsg',e.message,true)}}})))));
+  $('#sName').value=cfg.university_name||'';$('#sEmail').value=cfg.admin_email||'';$('#sPhone').value=cfg.admin_phone||'';
+  $('#sWeb').value=cfg.website_url||'';$('#sLoc').value=cfg.office_location||'';$('#sHours').value=cfg.office_hours||'';
+
+  $('#docs').replaceChildren(th('Title','Type','Ver.','Chunks','Status','Active','Actions'),...docs.map(d=>{
+   const actions=el('td',{});
+   actions.append(el('button',{type:'button',className:'l',textContent:'Preview',onclick:async()=>{
+    try{const p=await api('/admin/documents/'+d.document_id+'/simplified');
+     $('#previewTitle').textContent='Simplified text: '+p.title+(p.truncated?' (first 15,000 chars)':'');
+     $('#previewBox').textContent=p.simplified_text;$('#previewWrap').classList.remove('hide')}
+    catch(e){setStatusMsg('#uMsg',e.message,true)}}}));
+   actions.append(el('button',{type:'button',className:'l',textContent:'Re-index',onclick:async()=>{
+    setStatusMsg('#uMsg','Re-indexing "'+d.title+'"…');
+    try{const r=await api('/admin/documents/'+d.document_id+'/reindex',{method:'POST'});setStatusMsg('#uMsg','Re-indexed "'+d.title+'" into '+r.chunks+' chunks.');loadAdmin()}
+    catch(e){setStatusMsg('#uMsg',e.message,true)}}}));
+   if(d.is_active){
+    actions.append(el('button',{type:'button',className:'l',textContent:'Deactivate',onclick:async()=>{
+     if(confirm('Deactivate "'+d.title+'"? The bot will stop using it.')){
+      try{await api('/admin/documents/'+d.document_id,{method:'DELETE'});loadAdmin()}catch(e){setStatusMsg('#uMsg',e.message,true)}}}}))
+   }
+   return el('tr',{},
+    el('td',{textContent:d.title}),el('td',{textContent:d.doc_type}),el('td',{textContent:d.version}),
+    el('td',{textContent:d.chunk_count??0}),el('td',{textContent:d.status}),el('td',{textContent:d.is_active?'yes':'no'}),actions)
+  }));
+
+  $('#crit').replaceChildren(th('Program','Duration (yrs)','Year','Min %','Min test',''),...crit.map(c=>{
+   const nm=el('input',{type:'text',value:c.program});
+   const d=el('input',{type:'number',min:0.5,max:10,step:'0.5',value:c.duration_years??4});
+   const y=el('input',{type:'number',min:2000,max:2100,step:'1',value:c.academic_year});
+   const p=el('input',{type:'number',min:0,max:100,step:'0.01',value:c.min_percent}),t=el('input',{type:'number',min:0,max:100,step:'0.01',value:c.min_test_score??'',placeholder:'none'});
+   return el('tr',{},el('td',{},nm),el('td',{},d),el('td',{},y),el('td',{},p),el('td',{},t),
+    el('td',{},
+     el('button',{type:'button',className:'l',textContent:'Save changes',onclick:async()=>{setStatusMsg('#cMsg','');try{
+      await api('/admin/criteria/'+c.criteria_id,{method:'PUT',json:{name:nm.value.trim(),duration_years:+d.value,academic_year:+y.value,min_percent:+p.value,min_test_score:t.value===''?null:+t.value}});setStatusMsg('#cMsg','Saved '+nm.value.trim()+'.');loadAdmin()}catch(e){setStatusMsg('#cMsg',e.message,true)}}}),' ',
+     el('button',{type:'button',className:'l',textContent:'Delete',onclick:async()=>{if(!confirm('Delete '+c.program+'?'))return;setStatusMsg('#cMsg','');try{
+      await api('/admin/criteria/'+c.criteria_id,{method:'DELETE'});setStatusMsg('#cMsg','Deleted '+c.program+'.');loadAdmin()}catch(e){setStatusMsg('#cMsg',e.message,true)}}})))}));
+
+  $('#fb').textContent=fb.total?fb.total+' ratings, average '+(+fb.average).toFixed(1)+' of 5.':'No ratings yet.'
+ }catch(e){setStatusMsg('#uMsg',e.message,true)}}
+
+$('#bClosePreview').onclick=()=>$('#previewWrap').classList.add('hide');
+
+$('#uf').onsubmit=async e=>{e.preventDefault();setStatusMsg('#uMsg','Uploading, simplifying, and indexing…');
+ const fd=new FormData();fd.append('file',$('#uFile').files[0]);fd.append('doc_type',$('#uType').value);fd.append('folder',$('#uFolder').value);if($('#uTitle').value.trim())fd.append('title',$('#uTitle').value.trim());
+ try{const d=await api('/admin/documents',{method:'POST',form:fd});setStatusMsg('#uMsg','Simplified & indexed "'+d.title+'" into '+d.chunks+' chunks.');$('#uf').reset();loadAdmin()}
+ catch(e){setStatusMsg('#uMsg',e.message,true)}};
+
+$('#crf').onsubmit=async e=>{e.preventDefault();setStatusMsg('#cMsg','');
+ try{const d=await api('/admin/criteria',{method:'POST',json:{name:$('#crName').value.trim(),level:$('#crLevel').value,duration_years:+$('#crDur').value,min_percent:+$('#crMinP').value,min_test_score:$('#crMinT').value===''?null:+$('#crMinT').value}});
+  setStatusMsg('#cMsg','Added '+d.name+'.');$('#crf').reset();$('#crDur').value='4';loadAdmin()}
+ catch(e){setStatusMsg('#cMsg',e.message,true)}};
+
+$('#bSync').onclick=async()=>{setStatusMsg('#uMsg','Scanning uploads/ folder…');
+ try{const r=await api('/admin/documents/sync?doc_type='+encodeURIComponent($('#uType').value),{method:'POST'});
+  const msg=`Folder scan complete: ${r.added.length} new file(s) indexed`+(r.failed.length?`, ${r.failed.length} failed`:'.');
+  setStatusMsg('#uMsg',msg,r.failed.length>0);loadAdmin()}
+ catch(e){setStatusMsg('#uMsg',e.message,true)}};
+
+$('#cf').onsubmit=async e=>{e.preventDefault();setStatusMsg('#sMsg','Saving…');
+ try{await api('/admin/settings',{method:'PUT',json:{
+  university_name:$('#sName').value.trim(),admin_email:$('#sEmail').value.trim(),admin_phone:$('#sPhone').value.trim(),
+  website_url:$('#sWeb').value.trim(),office_location:$('#sLoc').value.trim(),office_hours:$('#sHours').value.trim()}});
+  setStatusMsg('#sMsg','Contact settings saved.')}
+ catch(e){setStatusMsg('#sMsg',e.message,true)}};
+
+$('#stf').onsubmit=async e=>{e.preventDefault();setStatusMsg('#stMsg','Creating student…');
+ try{const r=await api('/admin/students',{method:'POST',json:{
+  full_name:$('#stName').value.trim(),arid_no:$('#stArid').value.trim().toUpperCase(),
+  section:$('#stSec').value.trim(),semester:+$('#stSem').value,password:$('#stPw').value}});
+  setStatusMsg('#stMsg','Created student '+r.arid_no+' (Section '+r.section+').');$('#stf').reset();loadAdmin()}
+ catch(e){setStatusMsg('#stMsg',e.message,true)}};
+
+if(S.token){api('/me').then(u=>{S.name=u.full_name;S.role=u.role_name;enter()}).catch(()=>view('Auth'))}else view('Auth');
+</script></body></html>
