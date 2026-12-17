@@ -1,0 +1,149 @@
+## HCI & CG (CSC-313)
+
+## Learning Objectives
+
+## Line Drawing Algorithms
+
+## Basic Line algorithm
+
+## Incremental Line Algorithm
+
+## Digital Differential Analyzer (DDA) Algorithm
+
+A picture can be described in several ways. Shapes and colours of the objects in a picture can be described internally with pixel arrays or with sets of basic geometric structures, such as straight lines, triangles, ellipses, circles, conic sections, spline curves, polygon areas etc. Typically, graphics programming packages provide functions to describe a scene in terms of these basic geometric structures, referred to as output primitives. Each output primitive is specified with input coordinate data and other information about the way that object is to be displayed. Points and straight-line segments are the simplest geometric components of pictures. So lets start with drawing straight lines.
+
+## Line Drawing Algorithms
+
+Suppose we want to draw a line segment. A mathematical line has no thickness and would be invisible. So, we really want to draw a thick line segment, with some specified width. Let's say that the line should be one pixel wide. The problem is that, unless the line is horizontal or vertical, we can't draw the line by colouring pixels. A diagonal geometric line will cover some pixels only partially. It is not possible to make part of a pixel black and part of it white. When you try to draw a line with black and white pixels only, the result is a jagged staircase effect. This effect is an example of something called "aliasing." Aliasing can also be seen in the outlines of characters drawn on the screen and in diagonal or curved boundaries between any two regions of different colour. (The term aliasing likely comes from the fact that ideal images are naturally described in real-number coordinates. When you try to represent the image using pixels, many real-number coordinates will map to the same integer pixel coordinates; they can all be considered as different names or "aliases" for the same pixel.)
+
+Goals of drawing a good line:
+
+Straight lines should appear straight.
+
+Lines should start and end accurately, matching endpoints with connecting lines.
+
+Lines should have constant brightness.
+
+Lines should be drawn as rapidly as possible.
+
+Let try to achieve all these goals using different line drawing algorithms.
+
+Question: Draw a line on screen between two points.
+
+Solution: Given two points P and Q in the plane, both with integer coordinates, determine which pixels on a screen should be on in order to make a picture of a unit-width line segment starting at P and ending at Q.
+
+Case 1: Horizontal Line
+
+Draw pixel P and increment the x coordinate value by one to get the next pixel.
+
+Case2: Vertical Line:
+
+Draw pixel P and increment the y coordinate value by one to get the next pixel.
+
+Case3: Diagonal Line:
+
+Draw pixel P and increment both the x and the y coordinate by one to get the next pixel.
+
+What should we do in the general case? It's a problem so let's find another solution.
+
+SOLUTION1: Basic Line algorithm
+
+Find the equation of the line that connects the two points P and Q.
+
+Starting with the leftmost point P, increment xi by 1 to calculate yi = mxi + b where m = slope, b = y intercept
+
+Draw the pixel at (xi, ceil(yi))
+
+Loop for number of pixels:
+
+Add increment to x.
+
+Calculate y by solving y = mx + b.
+
+Round x and y so they are integers.
+
+Draw the pixel at (x, y).
+
+Disadvantages:
+
+Floating point multiplication and rounding are slow:
+
+(50-200 times slower than addition and subtraction)
+
+Calculating m is overhead and is 1 division.
+
+Calculating b is overhead and is 1 multiplication.
+
+Calculating mx in loop is 1 multiplication per pixel
+
+Calculating (int) x and (int) y in loop are 2 rounds per pixel.
+
+If abs (m) is near vertical, the line will have gaps because there will be very few steps in the loop.
+
+Floating point arithmetic must be used to avoid serious round off error.
+
+SOLUTION2: Incremental Line algorithm
+
+Each iteration requires a floating-point multiplication. So, modify above technique
+
+yi+1 = mxi+1 + b
+
+= m (xi + Δx) + b
+
+= yi + m Δx
+
+If Δx = 1, then yi+1 = yi + m
+
+At each step, we make incremental calculations based on the preceding step to find the next y value.
+
+Note: For cases like:
+
+x0 = x1
+
+x0 > x1
+
+you will have to use your logic to handle these cases.
+
+SOLUTION3: Digital Differential Analyzer (DDA) algorithm
+
+Let P ( x1 , y1 ) and Q ( x2 , y2 ) be two end points of line
+
+CASE 1: Slop is positive and less than or equal to one start is on left and end is on right
+
+Sample at unit x interval (Δx = 1) and compute each successive y value as
+
+CASE 2: Slop is positive and less than or equal to one start is on right and end is on left
+
+Sample at unit x interval (Δx= -1) and compute each successive y value as
+
+CASE 3: Slop is positive and greater than one start is on left and end is on right
+
+Sample at unit y interval (Δy= 1) and compute each successive x value as
+
+CASE 4: Slop is positive and greater than one start is on right and end is on left
+
+Sample at unit y interval (Δy= -1) and compute each successive x value as
+
+CASE 5, 6: Negative Slop
+
+CASE 7, 8: Negative Slop
+
+## DDA Algorithm
+
+dx = x1-x0 ,dy = y1 -y0 ,m = dy/dx if abs (dx) > abs (dy)
+
+initialize number of pixels to plot to abs(dx) else initialize number of pixels to plot to abs(dy) initialize x-increment to dx / number of pixels initialize y-increment to dy / number of pixels initialize x to x0 and y to y0 draw (x , y ) loop for number of pixels:increment x by x-increment
+
+increment y by y-increment
+
+draw(x,y)
+
+end loop
+
+Advantage:
+
+Faster than the direct method because it eliminates multiplication inside the loop.
+
+Disadvantage:
+
+Still have to round before the point is rendered. Accumulation of round off error can cause inaccuracies.

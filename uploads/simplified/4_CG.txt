@@ -1,0 +1,95 @@
+## HCI & CG (CSC-313)
+
+## Learning Objectives
+
+## Computer Graphics
+
+## Application of Computer Graphics
+
+Pixel, Resolution, Aspect ratio, Coordinate representation system.
+
+What is Computer Graphics?
+
+"The creation of pictures by computer using some algorithm is called computer graphics."
+
+The image present in left is an example of computer graphics as it was drawn using algorithms while the image on the right is not an example of graphics.
+
+Computer Graphics is a field of computer science which deals with drawing of different shapes i.e., line, circle, ellipse etc. So Computer graphics refers to a technology that generates images on a computer screen. It's used in digital photography, film and television, video games, and on electronic devices and is responsible for displaying images effectively to users.
+
+## Application of Computer Graphics
+
+Following are major areas in which computer graphics is being used extensively
+
+Video games increasingly use sophisticated 3D models and rendering algorithms.
+
+Cartoons are often rendered directly from 3D models. Many traditional 2D cartoons use backgrounds rendered from 3D models, which allows a continuously moving viewpoint without huge amounts of artist time.
+
+Visual effects use almost all types of computer graphics technology. Almost every modern film uses digital compositing to superimpose backgrounds with separately filmed foregrounds. Many films also use 3D modelling and animation to create synthetic environments, objects, and even characters that most viewers will never suspect are not real.
+
+Animated films use many of the same techniques that are used for visual effects, but without necessarily aiming for images that look real.
+
+CAD/CAM stands for computer-aided design and computer-aided manufacturing. These fields use computer technology to design parts and products on the computer and then, using these virtual designs, to guide the manufacturing process. For example, many mechanical parts are designed in a 3D computer modelling package and then automatically produced on a computer-controlled milling device.
+
+CAD software for Architects | CAD software for Dentists
+
+Simulation can be thought of as accurate video gaming. For example, a flight simulator uses sophisticated 3D graphics to simulate the experience of flying an airplane. Such simulations can be extremely useful for initial training in safety-critical domains such as driving, and for scenario training for experienced users such as specific fire-fighting situations that are too costly or dangerous to create physically.
+
+Medical imaging creates meaningful images of scanned patient data. For example, a computed tomography (CT) dataset is composed of a large 3D rectangular array of density values. Computer graphics is used to create shaded images that help doctors extract the most salient information from such data.
+
+Information visualization creates images of data that do not necessarily have a "natural" visual depiction. For example, the temporal trend of the price of ten different stocks does not have an obvious visual depiction, but clever graphing techniques can help humans see the patterns in such data.
+
+Types of computer graphics
+
+## Raster graphics
+
+A raster graphic is essentially a 2D image composed of rows and columns of square pixels. Each pixel contains information about color and hue. When combined, pixels form a coherent image. The more pixels per inch the more high-resolution an image. A high-resolution raster graphic will appear sharper and more true-to-life than one with low resolution.
+
+## Vector graphics
+
+A vector graphic is made up of shapes and lines. Mathematical formulas determine how the shapes and lines relate to each other, so that you can scale vector graphics larger or smaller in size without distorting the shape or resolution.
+
+Interactive computer graphics
+
+Interactive computer graphics allow a user to tell a computer how to generate an image. Here's a sampling of what you can do in interactive computer graphics:
+
+Add automatic zooming on an interactive scrolling interface to improve scan of a 2D information space.
+
+Add automatic adjustments to digital sketch programs to easily record ideas in 2D using digital ink.
+
+Add a dragging feature to clothing animations to improve the experience of adding clothes to 3D characters.
+
+Use motion files from a 3D animation database to generate moving characters from stick figure drawings.
+
+## Pixel Coordinates
+
+A digital image is made up of rows and columns of pixels (picture element). Pixel is the smallest unit of an image which emits light. A pixel in such an image can be specified by saying which column and which row contains it. In terms of coordinates, a pixel can be identified by a pair of integers giving the column number and the row number. For example, the pixel with coordinates (3,5) would lie in column number 3 and row number 5. Conventionally, columns are numbered from left to right, starting with zero. Most graphics systems number rows from top to bottom, starting from zero. Some, including OpenGL, number the rows from bottom to top instead.
+
+Row and column numbers identify a pixel, not a point. A pixel contains many points; mathematically, it contains an infinite number of points. The goal of computer graphics is not really to colour pixels-it is to create and manipulate images. In some ideal sense, an image should be defined by specifying a colour for each point, not just for each pixel. Pixels are an approximation. If we imagine that there is a true, ideal image that we want to display, then any image that we display by colouring pixels is an approximation. This has many implications.
+
+All this is complicated further by the fact that pixels aren't what they used to be. Pixels today are smaller! The resolution of a display device can be measured in terms of the number of pixels per inch on the display, a quantity referred to as PPI (pixels per inch) or sometimes DPI (dots per inch). Early screens tended to have resolutions of somewhere close to 72 PPI. At that resolution, and at a typical viewing distance, individual pixels are clearly visible. For a while, it seemed like most displays had about 100 pixels per inch, but high resolution displays today can have 200, 300 or even 400 pixels per inch. At the highest resolutions, individual pixels can no longer be distinguished.
+
+The fact that pixels come in such a range of sizes is a problem if we use coordinate systems based on pixels. An image created assuming that there are 100 pixels per inch will look tiny on a 400 PPI display. A one-pixel-wide line looks good at 100 PPI, but at 400 PPI, a one-pixel-wide line is probably too thin.
+
+Colours:
+
+Colour is another the most basic foundation of computer graphics. The colours on a computer screen are produced as combinations of red, green, and blue light. Different colours are produced by varying the intensity of each type of light. A colour can be specified by three numbers giving the intensity of red, green, and blue in the colour. Intensity can be specified as a number in the range zero, for minimum intensity, to one, for maximum intensity. This method of specifying colour is called the RGB colour model, where RGB stands for Red/Green/Blue. For example, in the RGB colour model, the number triple (1, 0.5, 0.5) represents the colour obtained by setting red to full intensity, while green and blue are set to half intensity. The red, green, and blue values for a colour are called the colour components of that colour in the RGB colour model. Combinations of these three basic colours are sufficient to represent all colours, because the human eye has three kinds of colour sensors that detect red, green, and blue light.
+
+In any case, the most common colour model for computer graphics is RGB. RGB colours are most often represented using 8 bits per colour component, a total of 24 bits to represent a colour. This representation is sometimes called "24-bit colour." An 8-bit number can represent 28, or 256, different values, which we can take to be the positive integers from 0 to 255. A colour is then specified as a triple of integers ( r , g , b ) in that range.
+
+Often, a fourth component is also added to colour models called alpha, and colour models that use it are referred to by names such as RGBA. Alpha is not a colour as such. It is usually used to represent transparency. A colour with maximal alpha value is fully opaque; that is, it is not at all transparent. A colour with alpha equal to zero is completely transparent and therefore invisible. Intermediate values give translucent, or partly transparent colours. Transparency determines what happens when you draw with one colour (the foreground colour) on top of another colour (the background colour). If the foreground colour is fully opaque, it simply replaces the background colour. If the foreground colour is partly transparent, then it is blended with the background colour. Assuming that the alpha component ranges from 0 to 1, the colour that you get can be computed as
+
+new_colour = (alpha)*(foreground_colour) + (1 - alpha)*(background_colour)
+
+Aspect ratio and Coordinate system
+
+The maximum number of points that can be displayed without overlap on a screen is referred to as the resolution. The ratio of vertical points to horizontal points necessary to produce equal length lines in both directions on the screen. An aspect ratio of ¾ means that a vertical line plotted with three points has the same length as horizontal line plotted with four points.
+
+The aspect ratio of a rectangle is the ratio of its width to its height. For example, an aspect ratio of 2:1 means that a rectangle is twice as wide as it is tall, and an aspect ratio of 4:3 means that the width is 4/3 times the height. Although aspect ratios are often written in the form width:height, I will use the term to refer to the fraction width/height. A square has aspect ratio equal to 1. A rectangle with aspect ratio 5/4 and height 600 has a width equal to 600*(5/4), or 750.
+
+A coordinate system also has an aspect ratio. If the horizontal and vertical limits for the coordinate system are left, right, bottom, and top, as above, then the aspect ratio is the absolute value of
+
+(right - left) / (top - bottom)
+
+If the coordinate system is used on a rectangle with the same aspect ratio, then when viewed in that rectangle, one unit in the horizontal direction will have the same apparent length as a unit in the vertical direction. If the aspect ratios don't match, then there will be some distortion. For example, the shape defined by the equation x2 +y2 = 9 should be a circle, but that will only be true if the aspect ratio of the ( x , y ) coordinate system matches the aspect ratio of the drawing area.
+
+It is not always a bad thing to use different units of length in the vertical and horizontal directions. However, suppose that you want to use coordinates with limits left, right, bottom, and top, and that you do want to preserve the aspect ratio. In that case, depending on the shape of the display rectangle, you might have to adjust the values either of left and right or of bottom and top to make the aspect ratios match.

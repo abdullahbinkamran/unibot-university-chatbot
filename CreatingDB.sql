@@ -1,0 +1,256 @@
+CREATE DATABASE University_Bot;
+GO
+CREATE TABLE ROLES (
+    role_id    INT IDENTITY(1,1) CONSTRAINT PK_ROLES PRIMARY KEY,
+    role_name  NVARCHAR(30) NOT NULL CONSTRAINT UQ_ROLES_name UNIQUE
+);
+
+CREATE TABLE STUDY_GROUPS (
+    group_id    INT IDENTITY(1,1) CONSTRAINT PK_STUDY_GROUPS PRIMARY KEY,
+    group_name  NVARCHAR(80) NOT NULL CONSTRAINT UQ_STUDY_GROUPS_name UNIQUE
+);
+
+CREATE TABLE DEPARTMENTS (
+    department_id  INT IDENTITY(1,1) CONSTRAINT PK_DEPARTMENTS PRIMARY KEY,
+    name           NVARCHAR(150) NOT NULL CONSTRAINT UQ_DEPARTMENTS_name UNIQUE
+);
+GO
+
+CREATE TABLE USERS (
+    user_id        INT IDENTITY(1,1) CONSTRAINT PK_USERS PRIMARY KEY,
+    role_id        INT NOT NULL,
+    email          NVARCHAR(255) NOT NULL CONSTRAINT UQ_USERS_email UNIQUE,
+    password_hash  NVARCHAR(255) NOT NULL,
+    full_name      NVARCHAR(150) NOT NULL,
+    is_active      BIT NOT NULL CONSTRAINT DF_USERS_active DEFAULT 1,
+    created_at     DATETIME2 NOT NULL CONSTRAINT DF_USERS_created DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_USERS_ROLES FOREIGN KEY (role_id) REFERENCES ROLES(role_id)
+);
+GO
+
+
+CREATE TABLE PROGRAMS (
+    program_id      INT IDENTITY(1,1) CONSTRAINT PK_PROGRAMS PRIMARY KEY,
+    department_id   INT NOT NULL,
+    name            NVARCHAR(150) NOT NULL,
+    level           NVARCHAR(20) NOT NULL,
+    duration_years  DECIMAL(3,1) NOT NULL,
+    CONSTRAINT FK_PROGRAMS_DEPARTMENTS FOREIGN KEY (department_id) REFERENCES DEPARTMENTS(department_id),
+    CONSTRAINT CK_PROGRAMS_level CHECK (level IN ('Diploma','Bachelors','Masters','MPhil','PhD')),
+    CONSTRAINT CK_PROGRAMS_duration CHECK (duration_years > 0),
+    CONSTRAINT UQ_PROGRAMS_dept_name UNIQUE (department_id, name)
+);
+
+CREATE TABLE PROGRAM_SESSIONS (
+    session_id     INT IDENTITY(1,1) CONSTRAINT PK_PROGRAM_SESSIONS PRIMARY KEY,
+    program_id     INT NOT NULL,
+    academic_year  INT NOT NULL,
+    deadline       DATE NULL,
+    fee            DECIMAL(12,2) NULL,
+    seats          INT NULL,
+    CONSTRAINT FK_PSESSIONS_PROGRAMS FOREIGN KEY (program_id) REFERENCES PROGRAMS(program_id),
+    CONSTRAINT UQ_PSESSIONS_prog_year UNIQUE (program_id, academic_year),
+    CONSTRAINT CK_PSESSIONS_fee CHECK (fee IS NULL OR fee >= 0),
+    CONSTRAINT CK_PSESSIONS_seats CHECK (seats IS NULL OR seats >= 0)
+);
+GO
+
+CREATE TABLE STUDENT_PROFILES (
+    student_id  INT IDENTITY(1,1) CONSTRAINT PK_STUDENT_PROFILES PRIMARY KEY,
+    user_id     INT NOT NULL CONSTRAINT UQ_STUDENT_user UNIQUE,
+    program_id  INT NOT NULL,
+    roll_no     NVARCHAR(30) NOT NULL CONSTRAINT UQ_STUDENT_roll UNIQUE,
+    semester    INT NOT NULL CONSTRAINT DF_STUDENT_sem DEFAULT 1,
+    CONSTRAINT FK_STUDENT_USERS FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE,
+    CONSTRAINT FK_STUDENT_PROGRAMS FOREIGN KEY (program_id) REFERENCES PROGRAMS(program_id),
+    CONSTRAINT CK_STUDENT_sem CHECK (semester BETWEEN 1 AND 16)
+);
+
+CREATE TABLE APPLICANT_PROFILES (
+    applicant_id   INT IDENTITY(1,1) CONSTRAINT PK_APPLICANT_PROFILES PRIMARY KEY,
+    user_id        INT NOT NULL CONSTRAINT UQ_APPLICANT_user UNIQUE,
+    city           NVARCHAR(100) NULL,
+    date_of_birth  DATE NULL,
+    CONSTRAINT FK_APPLICANT_USERS FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE APPLICANT_QUALIFICATIONS (
+    qualification_id  INT IDENTITY(1,1) CONSTRAINT PK_APPLICANT_QUAL PRIMARY KEY,
+    applicant_id      INT NOT NULL,
+    group_id          INT NULL,
+    level             NVARCHAR(20) NOT NULL,
+    percentage        DECIMAL(5,2) NOT NULL,
+    board             NVARCHAR(100) NULL,
+    passing_year      INT NULL,
+    CONSTRAINT FK_AQUAL_APPLICANT FOREIGN KEY (applicant_id) REFERENCES APPLICANT_PROFILES(applicant_id) ON DELETE CASCADE,
+    CONSTRAINT FK_AQUAL_GROUP FOREIGN KEY (group_id) REFERENCES STUDY_GROUPS(group_id),
+    CONSTRAINT CK_AQUAL_level CHECK (level IN ('Matric','Intermediate','A-Level','Diploma','Bachelors','Entry Test')),
+    CONSTRAINT CK_AQUAL_pct CHECK (percentage BETWEEN 0 AND 100),
+    CONSTRAINT CK_AQUAL_year CHECK (passing_year IS NULL OR passing_year BETWEEN 1980 AND 2100)
+);
+GO
+
+CREATE TABLE ADMISSION_CRITERIA (
+    criteria_id        INT IDENTITY(1,1) CONSTRAINT PK_ADMISSION_CRITERIA PRIMARY KEY,
+    program_id         INT NOT NULL,
+    required_group_id  INT NULL,
+    min_percent        DECIMAL(5,2) NOT NULL,
+    min_test_score     DECIMAL(5,2) NULL,
+    academic_year      INT NOT NULL,
+    updated_by         INT NULL,
+    updated_at         DATETIME2 NOT NULL CONSTRAINT DF_CRITERIA_updated DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_CRITERIA_PROGRAMS FOREIGN KEY (program_id) REFERENCES PROGRAMS(program_id),
+    CONSTRAINT FK_CRITERIA_GROUP FOREIGN KEY (required_group_id) REFERENCES STUDY_GROUPS(group_id),
+    CONSTRAINT FK_CRITERIA_USERS FOREIGN KEY (updated_by) REFERENCES USERS(user_id),
+    CONSTRAINT UQ_CRITERIA_prog_year UNIQUE (program_id, academic_year),
+    CONSTRAINT CK_CRITERIA_pct CHECK (min_percent BETWEEN 0 AND 100),
+    CONSTRAINT CK_CRITERIA_test CHECK (min_test_score IS NULL OR min_test_score BETWEEN 0 AND 100)
+);
+
+CREATE TABLE ELIGIBILITY_CHECKS (
+    check_id      INT IDENTITY(1,1) CONSTRAINT PK_ELIGIBILITY_CHECKS PRIMARY KEY,
+    applicant_id  INT NOT NULL,
+    program_id    INT NOT NULL,
+    is_eligible   BIT NOT NULL,
+    reason        NVARCHAR(500) NULL,
+    checked_at    DATETIME2 NOT NULL CONSTRAINT DF_ECHECK_checked DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_ECHECK_APPLICANT FOREIGN KEY (applicant_id) REFERENCES APPLICANT_PROFILES(applicant_id) ON DELETE CASCADE,
+    CONSTRAINT FK_ECHECK_PROGRAMS FOREIGN KEY (program_id) REFERENCES PROGRAMS(program_id)
+);
+GO
+
+CREATE TABLE COURSES (
+    course_id     INT IDENTITY(1,1) CONSTRAINT PK_COURSES PRIMARY KEY,
+    code          NVARCHAR(20) NOT NULL CONSTRAINT UQ_COURSES_code UNIQUE,
+    title         NVARCHAR(200) NOT NULL,
+    credit_hours  INT NOT NULL,
+    CONSTRAINT CK_COURSES_credit CHECK (credit_hours BETWEEN 1 AND 10)
+);
+
+CREATE TABLE PROGRAM_COURSES (
+    program_id   INT NOT NULL,
+    course_id    INT NOT NULL,
+    semester_no  INT NOT NULL,
+    CONSTRAINT PK_PROGRAM_COURSES PRIMARY KEY (program_id, course_id),
+    CONSTRAINT FK_PCOURSES_PROGRAMS FOREIGN KEY (program_id) REFERENCES PROGRAMS(program_id) ON DELETE CASCADE,
+    CONSTRAINT FK_PCOURSES_COURSES FOREIGN KEY (course_id) REFERENCES COURSES(course_id) ON DELETE CASCADE,
+    CONSTRAINT CK_PCOURSES_sem CHECK (semester_no BETWEEN 1 AND 16)
+);
+GO
+
+CREATE TABLE DOCUMENTS (
+    document_id  INT IDENTITY(1,1) CONSTRAINT PK_DOCUMENTS PRIMARY KEY,
+    uploaded_by  INT NOT NULL,
+    title        NVARCHAR(250) NOT NULL,
+    file_path    NVARCHAR(500) NOT NULL,
+    doc_type     NVARCHAR(30) NOT NULL CONSTRAINT DF_DOCUMENTS_type DEFAULT 'general',
+    status       NVARCHAR(20) NOT NULL CONSTRAINT DF_DOCUMENTS_status DEFAULT 'pending',
+    version      INT NOT NULL CONSTRAINT DF_DOCUMENTS_version DEFAULT 1,
+    is_active    BIT NOT NULL CONSTRAINT DF_DOCUMENTS_active DEFAULT 1,
+    uploaded_at  DATETIME2 NOT NULL CONSTRAINT DF_DOCUMENTS_uploaded DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_DOCUMENTS_USERS FOREIGN KEY (uploaded_by) REFERENCES USERS(user_id),
+    CONSTRAINT CK_DOCUMENTS_status CHECK (status IN ('pending','processing','ready','failed')),
+    CONSTRAINT CK_DOCUMENTS_type CHECK (doc_type IN ('general','admission','prospectus','handbook','course_outline','fee_structure','policy')),
+    CONSTRAINT CK_DOCUMENTS_version CHECK (version >= 1),
+    CONSTRAINT UQ_DOCUMENTS_title_version UNIQUE (title, version)
+);
+
+CREATE TABLE DOCUMENT_CHUNKS (
+    chunk_id     INT IDENTITY(1,1) CONSTRAINT PK_DOCUMENT_CHUNKS PRIMARY KEY,
+    document_id  INT NOT NULL,
+    chunk_index  INT NOT NULL,
+    chunk_text   NVARCHAR(MAX) NOT NULL,
+    vector_id    NVARCHAR(100) NULL,
+    CONSTRAINT FK_CHUNKS_DOCUMENTS FOREIGN KEY (document_id) REFERENCES DOCUMENTS(document_id) ON DELETE CASCADE,
+    CONSTRAINT UQ_CHUNKS_doc_index UNIQUE (document_id, chunk_index)
+);
+GO
+
+/* ---------- 8. Chat ---------- */
+
+CREATE TABLE CHAT_SESSIONS (
+    session_id  INT IDENTITY(1,1) CONSTRAINT PK_CHAT_SESSIONS PRIMARY KEY,
+    user_id     INT NULL,
+    guest_token UNIQUEIDENTIFIER NULL,
+    mode        NVARCHAR(20) NOT NULL CONSTRAINT DF_SESSIONS_mode DEFAULT 'learning',
+    started_at  DATETIME2 NOT NULL CONSTRAINT DF_SESSIONS_started DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_SESSIONS_USERS FOREIGN KEY (user_id) REFERENCES USERS(user_id),
+    CONSTRAINT CK_SESSIONS_mode CHECK (mode IN ('learning','eligibility')),
+    CONSTRAINT CK_SESSIONS_owner CHECK (user_id IS NOT NULL OR guest_token IS NOT NULL)
+);
+
+CREATE TABLE CHAT_MESSAGES (
+    message_id  INT IDENTITY(1,1) CONSTRAINT PK_CHAT_MESSAGES PRIMARY KEY,
+    session_id  INT NOT NULL,
+    sender      NVARCHAR(10) NOT NULL,
+    content     NVARCHAR(MAX) NOT NULL,
+    created_at  DATETIME2 NOT NULL CONSTRAINT DF_MESSAGES_created DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_MESSAGES_SESSIONS FOREIGN KEY (session_id) REFERENCES CHAT_SESSIONS(session_id) ON DELETE CASCADE,
+    CONSTRAINT CK_MESSAGES_sender CHECK (sender IN ('user','bot'))
+);
+
+CREATE TABLE MESSAGE_SOURCES (
+    message_id       INT NOT NULL,
+    chunk_id         INT NOT NULL,
+    relevance_score  FLOAT NULL,
+    CONSTRAINT PK_MESSAGE_SOURCES PRIMARY KEY (message_id, chunk_id),
+    CONSTRAINT FK_MSOURCES_MESSAGES FOREIGN KEY (message_id) REFERENCES CHAT_MESSAGES(message_id) ON DELETE CASCADE,
+    CONSTRAINT FK_MSOURCES_CHUNKS FOREIGN KEY (chunk_id) REFERENCES DOCUMENT_CHUNKS(chunk_id)
+);
+
+CREATE TABLE FEEDBACK (
+    feedback_id  INT IDENTITY(1,1) CONSTRAINT PK_FEEDBACK PRIMARY KEY,
+    message_id   INT NOT NULL,
+    rating       INT NOT NULL,
+    comment      NVARCHAR(500) NULL,
+    created_at   DATETIME2 NOT NULL CONSTRAINT DF_FEEDBACK_created DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_FEEDBACK_MESSAGES FOREIGN KEY (message_id) REFERENCES CHAT_MESSAGES(message_id) ON DELETE CASCADE,
+    CONSTRAINT CK_FEEDBACK_rating CHECK (rating BETWEEN 1 AND 5)
+);
+GO
+CREATE INDEX IX_USERS_role            ON USERS(role_id);
+CREATE INDEX IX_PROGRAMS_dept         ON PROGRAMS(department_id);
+CREATE INDEX IX_STUDENT_program       ON STUDENT_PROFILES(program_id);
+CREATE INDEX IX_AQUAL_applicant       ON APPLICANT_QUALIFICATIONS(applicant_id);
+CREATE INDEX IX_CRITERIA_group        ON ADMISSION_CRITERIA(required_group_id);
+CREATE INDEX IX_ECHECK_applicant      ON ELIGIBILITY_CHECKS(applicant_id);
+CREATE INDEX IX_ECHECK_program        ON ELIGIBILITY_CHECKS(program_id);
+CREATE INDEX IX_PCOURSES_course       ON PROGRAM_COURSES(course_id);
+CREATE INDEX IX_DOCUMENTS_active      ON DOCUMENTS(is_active, doc_type);
+CREATE INDEX IX_CHUNKS_document       ON DOCUMENT_CHUNKS(document_id);
+CREATE INDEX IX_SESSIONS_user         ON CHAT_SESSIONS(user_id);
+CREATE UNIQUE INDEX UX_SESSIONS_guest ON CHAT_SESSIONS(guest_token) WHERE guest_token IS NOT NULL;
+CREATE INDEX IX_MESSAGES_session      ON CHAT_MESSAGES(session_id, created_at);
+CREATE INDEX IX_MSOURCES_chunk        ON MESSAGE_SOURCES(chunk_id);
+CREATE INDEX IX_FEEDBACK_message      ON FEEDBACK(message_id);
+GO
+
+
+
+CREATE VIEW vw_ActiveChunks AS
+SELECT c.chunk_id, c.document_id, d.title, d.doc_type, d.version,
+       c.chunk_index, c.chunk_text, c.vector_id
+FROM DOCUMENT_CHUNKS c
+JOIN DOCUMENTS d ON d.document_id = c.document_id
+WHERE d.is_active = 1 AND d.status = 'ready';
+GO
+
+
+INSERT INTO ROLES (role_name) VALUES ('admin'), ('student'), ('outsider');
+
+INSERT INTO STUDY_GROUPS (group_name) VALUES
+ ('Pre-Engineering'),
+ ('Pre-Medical'),
+ ('ICS (Computer Science)'),
+ ('FA (Arts)'),
+ ('I.Com (Commerce)'),
+ ('DAE'),
+ ('A-Level Science'),
+ ('A-Level Commerce');
+GO
+
+SELECT 'ROLES' AS tbl, COUNT(*) AS rows_count FROM ROLES
+UNION ALL SELECT 'STUDY_GROUPS', COUNT(*) FROM STUDY_GROUPS;
+GO
+
+--15 indexes , 19 tables, 1 view

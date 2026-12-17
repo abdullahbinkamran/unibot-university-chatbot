@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pyodbc
+scikit-learn
+numpy
+pypdf
+pyjwt
+bcrypt
+python-multipart

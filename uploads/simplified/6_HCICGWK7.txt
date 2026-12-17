@@ -1,0 +1,123 @@
+## HCI & CG (CSC-313)
+
+## Learning Objectives
+
+## Line Drawing Algorithms
+
+## Bresenham's Algorithm
+
+Case1: slop is +ve and <1
+
+Case2: slop is +ve and >1
+
+Case3: slop is -ve and abs(slop) < 1
+
+Case4:slop is -ve and abs(slop) > 1
+
+## Bresenham's algorithm
+
+Bresenham's line algorithm is a line drawing algorithm that determines the points of an n-dimensional raster that should be selected in order to form a close approximation to a straight line between two points. It is commonly used to draw line primitives in a bitmap image (e.g. on a computer screen), as it uses only integer addition, subtraction, and bit shifting, all of which are very cheap operations in historically common computer architectures.
+
+CASE 1: Slop of line is positive and less than one
+
+## Final Results are
+
+Algorithm:
+
+Put left end point in (x, y)
+
+Draw pixel at (x, y)
+
+Calculate Δx, Δy,2Δy and 2Δy-2Δx
+
+## Calculate P0=2Δy- Δx
+
+At each xk staring at k=0, perform the following
+
+## if Pk<0
+
+next point is (xk+1,yk) & Pk+1=Pk+2Δy
+
+else
+
+next point is (xk+1,yk+1) & Pk+1=Pk+2Δy-2Δx
+
+Repeat step 5 Δx times
+
+CASE 2: Slop of line is positive and greater than one
+
+## Final Results are
+
+Algorithm:
+
+Put left end point in (x, y)
+
+Draw pixel at (x, y)
+
+Calculate Δx, Δy,2Δx and 2Δx-2Δy
+
+## Calculate P0=2Δx- Δy
+
+At each yk staring at k=0, perform the following test
+
+## if Pk<0
+
+next point is (xk,yk+1) & Pk+1=Pk+2Δx
+
+else
+
+next point is (xk+1,yk+1) & Pk+1=Pk+2Δx-2Δy
+
+Repeat step 5 Δy times
+
+CASE 3: Slop of line is negative and absolute value of slop is less than one
+
+## Final Results are
+
+Algorithm
+
+Put left end point in (x, y)
+
+Draw pixel at (x, y)
+
+Calculate Δx, Δy,2Δy and 2Δy+2Δx
+
+## Calculate P0=2Δy+Δx
+
+At each xk staring at k=0, perform the following
+
+## if Pk<0
+
+next point is (xk+1,yk-1) & Pk+1=Pk+2Δy+2Δx
+
+else
+
+next point is (xk+1,yk) & Pk+1=Pk+2Δy
+
+Repeat step 5 Δx times
+
+CASE 4: Slop of line is negative and absolute value of slop is greater than one
+
+## Final Results are
+
+Algorithm
+
+Put left end point in (x, y)
+
+Draw pixel at (x, y)
+
+Calculate Δx, Δy,2Δx and 2Δx+2Δy
+
+## Calculate P0=2Δx+ Δy
+
+At each yk staring at k=0, perform the following test
+
+## if Pk<0
+
+next point is (xk-1,yk+1) & Pk+1=Pk+2Δx+2Δy
+
+else
+
+next point is (xk,yk+1) & Pk+1=Pk+2Δx
+
+Repeat step 5 Δy times
