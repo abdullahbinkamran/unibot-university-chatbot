@@ -82,3 +82,8 @@ requirements.txt   Python dependencies
 ## Tech stack
 
 Python · FastAPI · Microsoft SQL Server · pyodbc · JWT · TF-IDF / cosine similarity · HTML/CSS/JavaScript
+
+
+## Authors
+
+Built by [Abdullah Bin Kamran](https://github.com/abdullahbinkamran) and [Ahmad Mustafa Kiani](https://www.linkedin.com/in/ahmad-mustafa-kiani-8428bb38a/).
